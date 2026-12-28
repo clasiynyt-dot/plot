@@ -7,7 +7,44 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 abstract class Base extends Screen {
+    private long opened = System.nanoTime();
+
     Base(String title) { super(Component.literal(title)); }
+
+    @Override
+    protected void init() { opened = System.nanoTime(); }
+
+    float time() { return (System.nanoTime() - opened) / 1e9f; }
+
+    /** 0..1 с плавным замедлением, начиная с задержки delay. */
+    float appear(float delay) {
+        float p = Math.max(0, Math.min(1, (time() - delay) / 0.45f));
+        return 1 - (1 - p) * (1 - p) * (1 - p);
+    }
+
+    private void particles(GuiGraphicsExtractor g) {
+        int t = Aurora.theme;
+        float now = (System.nanoTime() % 3_600_000_000_000L) / 1e9f;
+        boolean up = t == 0 || t == 2;
+        for (int i = 0; i < 34; i++) {
+            float a = i * 0.618034f % 1, b = i * 0.754877f % 1;
+            float p = (b + now * (0.025f + a * 0.045f)) % 1;
+            float x = a * width + (float) Math.sin(now * 0.8f + i) * 18;
+            float y = (up ? 1 - p : p) * (height + 40) - 20;
+            int s = 5 + (i * 7) % 11;
+            g.pose().pushMatrix();
+            g.pose().translate(x, y);
+            g.pose().rotate(now * (b - 0.5f) * 2 + i);
+            image(g, "p_" + Aurora.IDS[t], -s / 2, -s / 2, s, s, s, s);
+            g.pose().popMatrix();
+        }
+    }
+
+    /** Плавное появление из темноты, рисуется поверх всего. */
+    void fade(GuiGraphicsExtractor g) {
+        int a = (int) (255 * (1 - Math.min(1, time() / 0.35f)));
+        if (a > 0) g.fill(0, 0, width, height, a << 24);
+    }
 
     static Identifier tex(String n) { return Identifier.fromNamespaceAndPath("aurora", "textures/gui/" + n + ".png"); }
 
@@ -17,9 +54,14 @@ abstract class Base extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        // фон «cover» без искажения пропорций
-        int w = Math.max(width, height * 16 / 9), h = w * 9 / 16;
+        int w = Math.max(width, height * 16 / 9) + 24, h = w * 9 / 16;
+        float px = (mx - width / 2f) / Math.max(1, width) * -14;
+        float py = (my - height / 2f) / Math.max(1, height) * -10;
+        g.pose().pushMatrix();
+        g.pose().translate(px, py);
         image(g, Aurora.IDS[Aurora.theme] + "_bg", (width - w) / 2, (height - h) / 2, w, h, w, h);
+        g.pose().popMatrix();
+        particles(g);
     }
 
     /** Скруглённый прямоугольник в физических пикселях, чтобы углы были гладкими. */

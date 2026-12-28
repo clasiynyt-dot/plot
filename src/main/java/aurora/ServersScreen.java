@@ -1,5 +1,6 @@
 package aurora;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -22,6 +23,7 @@ class ServersScreen extends Base {
 
     @Override
     protected void init() {
+        super.init();
         list = new ServerList(minecraft);
         list.load();
         if (adding) {
@@ -51,21 +53,27 @@ class ServersScreen extends Base {
             for (int row = 0; row < visible() && row + scroll < list.size(); row++) {
                 int i = row + scroll, y = 30 + row * 40;
                 ServerData d = list.get(i);
+                float in = appear(row * 0.06f);
+                if (in <= 0) continue;
+                g.pose().pushMatrix();
+                g.pose().translate((1 - in) * 90, 0);
                 glass(g, left(), y, cw(), 34, i == selected || over(mx, my, left(), y, cw(), 34));
                 g.text(font, d.name, left() + 14, y + 7, 0xFFFFFFFF, true);
                 g.text(font, d.ip, left() + 14, y + 20, 0xFFB8C0D0, false);
+                g.pose().popMatrix();
             }
             for (int i = 0; i < 4; i++)
                 button(g, i == 2 && confirm ? "Точно?" : BAR[i], left() + i * barW(), height - 28, barW() - 4, 20, mx, my);
         }
         super.extractRenderState(g, mx, my, delta);
+        fade(g);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean twice) {
         if (super.mouseClicked(e, twice)) return true;
         double x = e.x(), y = e.y();
-        if (e.button() != 0) return false;
+        if (e.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
         if (adding) {
             if (over(x, y, width / 2 - 100, height / 2 + 36, 96, 20) && !address.getValue().isBlank()) {
                 String n = name.getValue().isBlank() ? address.getValue() : name.getValue();

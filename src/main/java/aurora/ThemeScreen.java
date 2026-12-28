@@ -25,6 +25,7 @@ class ThemeScreen extends Base {
         }
         button(g, "Назад", width / 2 - 60, height - 28, 120, 20, mx, my);
         super.extractRenderState(g, mx, my, delta);
+        fade(g);
     }
 
     @Override
