@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.network.chat.Component;
 
 public class Aurora implements ClientModInitializer {
@@ -35,17 +34,20 @@ public class Aurora implements ClientModInitializer {
             theme = Math.floorMod(Integer.parseInt(saved[0]), IDS.length);
             vanilla = saved.length > 1;
         } catch (Exception ignored) {}
-        // в обычном меню оставляем кнопку, чтобы вернуть темы
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
-            if (vanilla && screen instanceof TitleScreen)
-                Screens.getWidgets(screen).add(Button.builder(Component.literal("Темы"),
-                        button -> mc.gui.setScreen(new ThemeScreen(screen))).bounds(w - 56, 6, 50, 20).build());
+            if (vanilla) {
+                // в обычном меню оставляем кнопку, чтобы вернуть темы
+                if (screen instanceof TitleScreen)
+                    Screens.getWidgets(screen).add(Button.builder(Component.literal("Темы"),
+                            button -> mc.gui.setScreen(new ThemeScreen(screen))).bounds(w - 56, 6, 50, 20).build());
+            } else if (mc.level == null && !(screen instanceof Base) && !(screen instanceof TitleScreen)) {
+                ScreenEvents.afterBackground(screen).register((s, g, mx, my, delta) -> Skin.draw(s, g));
+            }
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             var s = mc.gui.screen();
             if (s == null || vanilla) return;
             if (s.getClass() == TitleScreen.class) mc.gui.setScreen(new MenuScreen());
-            else if (s.getClass() == JoinMultiplayerScreen.class) mc.gui.setScreen(new ServersScreen(new MenuScreen()));
         });
     }
 }

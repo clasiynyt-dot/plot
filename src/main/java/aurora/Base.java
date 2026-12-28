@@ -1,5 +1,6 @@
 package aurora;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -52,21 +53,21 @@ abstract class Base extends Screen {
         g.blit(RenderPipelines.GUI_TEXTURED, tex(n), x, y, 0f, 0f, w, h, tw, th, tw, th);
     }
 
+    /** Фон на весь экран без полей и без искажения пропорций. */
+    static void wallpaper(GuiGraphicsExtractor g, int width, int height) {
+        int w = Math.max(width, height * 16 / 9), h = Math.max(height, w * 9 / 16);
+        image(g, Aurora.IDS[Aurora.theme] + "_bg", (width - w) / 2, (height - h) / 2, w, h, w, h);
+    }
+
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        int w = Math.max(width, height * 16 / 9) + 24, h = w * 9 / 16;
-        float px = (mx - width / 2f) / Math.max(1, width) * -14;
-        float py = (my - height / 2f) / Math.max(1, height) * -10;
-        g.pose().pushMatrix();
-        g.pose().translate(px, py);
-        image(g, Aurora.IDS[Aurora.theme] + "_bg", (width - w) / 2, (height - h) / 2, w, h, w, h);
-        g.pose().popMatrix();
+        wallpaper(g, width, height);
         particles(g);
     }
 
     /** Скруглённый прямоугольник в физических пикселях, чтобы углы были гладкими. */
-    void round(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, int argb) {
-        float k = (float) minecraft.getWindow().getGuiScale();
+    static void round(GuiGraphicsExtractor g, float x, float y, float w, float h, float r, int argb) {
+        float k = (float) Minecraft.getInstance().getWindow().getGuiScale();
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(1f / k, 1f / k);

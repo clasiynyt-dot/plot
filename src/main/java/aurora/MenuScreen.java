@@ -2,6 +2,7 @@ package aurora;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -16,7 +17,7 @@ class MenuScreen extends Base {
 
     private float scale() { return Math.min(height / 464f, width / 464f) * 0.72f; }
     private float ox() { return width / 2f - 170 * scale(); }
-    private float oy() { return height / 2f - 165 * scale() + (float) Math.sin(time() * 1.4f) * 2.5f; }
+    private float oy() { return height / 2f - 165 * scale(); }
 
     private int hit(double mx, double my) {
         double x = (mx - ox()) / scale(), y = (my - oy()) / scale();
@@ -83,7 +84,7 @@ class MenuScreen extends Base {
         if (over(e.x(), e.y(), width - 30, 6, 24, 24)) { minecraft.gui.setScreen(new ThemeScreen(this)); return true; }
         switch (hit(e.x(), e.y())) {
             case 0 -> minecraft.gui.setScreen(new SelectWorldScreen(this));
-            case 1 -> minecraft.gui.setScreen(new ServersScreen(this));
+            case 1 -> minecraft.gui.setScreen(new JoinMultiplayerScreen(this));
             case 2 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
             case 3 -> minecraft.stop();
             default -> { return false; }
