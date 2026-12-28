@@ -58,7 +58,7 @@ class MenuScreen extends Base {
         switch (hit(e.x(), e.y())) {
             case 0 -> minecraft.gui.setScreen(new SelectWorldScreen(this));
             case 1 -> minecraft.gui.setScreen(new ServersScreen(this));
-            case 2 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options, false));
+            case 2 -> minecraft.gui.setScreen(new OptionsScreen(this, minecraft.options));
             case 3 -> minecraft.stop();
             default -> { return false; }
         }
