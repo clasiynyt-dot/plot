@@ -25,13 +25,13 @@ abstract class Base extends Screen {
     private void particles(GuiGraphicsExtractor g) {
         int t = Aurora.theme;
         float now = (System.nanoTime() % 3_600_000_000_000L) / 1e9f;
-        boolean up = t == 0 || t == 2;
+        boolean up = t == 0 || t == 5 || t == 6;
         for (int i = 0; i < 34; i++) {
             float a = i * 0.618034f % 1, b = i * 0.754877f % 1;
             float p = (b + now * (0.025f + a * 0.045f)) % 1;
             float x = a * width + (float) Math.sin(now * 0.8f + i) * 18;
             float y = (up ? 1 - p : p) * (height + 40) - 20;
-            int s = 5 + (i * 7) % 11;
+            int s = (t == 5 || t == 7 ? 10 : 5) + (i * 7) % 11;
             g.pose().pushMatrix();
             g.pose().translate(x, y);
             g.pose().rotate(now * (b - 0.5f) * 2 + i);

@@ -7,9 +7,6 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 
 class MenuScreen extends Base {
-    // положение кнопок внутри картинки каждой темы (картинка 464x464)
-    private static final int[] BX = {84, 62, 84, 85, 79, 87};
-    private static final int[] BY = {180, 181, 187, 169, 169, 176};
     private static final String[] ICON = {"home", "stats", "gear", "exit"};
 
     MenuScreen() { super("Aurora Pack"); }
@@ -18,13 +15,13 @@ class MenuScreen extends Base {
     private long last = System.nanoTime();
 
     private float scale() { return Math.min(height / 464f, width / 464f) * 0.72f; }
-    private float ox() { return (width - 464 * scale()) / 2; }
-    private float oy() { return (height - 464 * scale()) / 2 + (float) Math.sin(time() * 1.4f) * 2.5f; }
+    private float ox() { return width / 2f - 170 * scale(); }
+    private float oy() { return height / 2f - 165 * scale() + (float) Math.sin(time() * 1.4f) * 2.5f; }
 
     private int hit(double mx, double my) {
         double x = (mx - ox()) / scale(), y = (my - oy()) / scale();
         for (int i = 0; i < 4; i++)
-            if (over(x, y, BX[Aurora.theme], BY[Aurora.theme] + i * 50, 304, 45)) return i;
+            if (over(x, y, 18, 100 + i * 54, 304, 45)) return i;
         return -1;
     }
 
@@ -40,10 +37,12 @@ class MenuScreen extends Base {
 
         float s = scale(), pop = 0.88f + 0.12f * appear(0);
         g.pose().pushMatrix();
-        g.pose().translate(width / 2f, oy() + 232 * s);
+        g.pose().translate(width / 2f, oy() + 165 * s);
         g.pose().scale(s * pop, s * pop);
-        g.pose().translate(-232, -232);
-        image(g, Aurora.IDS[t], 0, 0, 464, 464, 464, 464);
+        g.pose().translate(-170, -165);
+        round(g, 0, 0, 340, 330, 22, 0x80000000 | Aurora.ACCENT[t]);
+        round(g, 1.5f, 1.5f, 337, 327, 21, 0x9A0B0E18);
+        image(g, "title", 26, 22, 288, 54, 288, 54);
         g.pose().popMatrix();
 
         for (int i = 0; i < 4; i++) {
@@ -51,7 +50,7 @@ class MenuScreen extends Base {
             if (in <= 0) continue;
             float h = glow[i], zoom = 1 + 0.05f * h;
             g.pose().pushMatrix();
-            g.pose().translate(ox() + (BX[t] + 152) * s, oy() + (BY[t] + i * 50 + 22.5f) * s + (1 - in) * 60);
+            g.pose().translate(ox() + 170 * s, oy() + (122.5f + i * 54) * s + (1 - in) * 60);
             g.pose().scale(s * zoom * in, s * zoom * in);
             g.pose().translate(-152, -22.5f);
             int c = Aurora.ACCENT[t];
